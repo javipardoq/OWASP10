@@ -44,7 +44,8 @@ public class App {
         return Landing.page("A07 Fallas de Autenticacion", "CORREGIDO", req.getLocalPort(),
             "POST /login valida usuario y password. alice es un usuario valido.",
             "Fuerza bruta: probar muchos passwords contra alice. Esta version limita los intentos y responde 429 tras 5 fallos. Envia el formulario varias veces para verlo.",
-            Landing.form("/login", new String[][]{{"username","alice"},{"password","guess-1"}}, "ATAQUE: probar password (repetilo varias veces)"));
+            Landing.form("/login", new String[][]{{"username","alice"},{"password","guess-1"}}, "Un intento manual")
+            + Landing.bruteForce("/login", "alice", "alice-pass-123"));
     }
 
     public static void main(String[] args) {

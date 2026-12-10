@@ -32,3 +32,6 @@ demo-runbooks/
 
 # Herramientas de IDE que no van al repo
 .github/modernize/
+
+# Presentaciones: SOLO locales, no se publican
+*.pptx

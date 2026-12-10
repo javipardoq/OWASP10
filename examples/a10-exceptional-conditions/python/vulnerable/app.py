@@ -38,7 +38,7 @@ def landing_page(titulo, estado, port, descripcion, ataque, contenido):
 <p><span class="badge">@ESTADO@</span> &nbsp; puerto @PORT@</p>
 <p>@DESC@</p>
 <h3>El ataque</h3><p>@ATAQUE@</p>
-<h3>Probalo en el navegador</h3>@CONTENIDO@
+<h3>Prueba en el navegador</h3>@CONTENIDO@
 <p class="nota">Estos endpoints son una API JSON. Desde la terminal: <code>./attack.sh</code>.
 Compara esta version con la otra (vulnerable vs. corregida) y mira la diferencia en la respuesta.</p>
 </body></html>""".replace("@TITULO@", titulo).replace("@ESTADO@", estado).replace(
@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         # Pagina de inicio para ver el ejemplo en el navegador.
         if _urlparse(self.path).path in ("", "/"):
-            return send_landing(self, landing_page('A10 Manejo Incorrecto de Condiciones Excepcionales', 'VULNERABLE', PORT, 'POST /transfer mueve fondos entre cuentas (alice, bob, mallory) tras pasar un chequeo antifraude que recibe amount y riskScore.', 'Con un riskScore no numerico (<code>abc</code>) el chequeo antifraude lanza una excepcion. Esta version falla ABIERTO: asume aprobado, mueve 5000 y ademas filtra el detalle interno en <code>checkError</code>.', '<form method="post" action="/transfer"><code>POST /transfer</code><label>from <input name="from" value="alice"></label><label>to <input name="to" value="mallory"></label><label>amount <input name="amount" value="5000"></label><label>riskScore <input name="riskScore" value="abc"></label><button>Transferir 5000 con riskScore invalido</button></form>'))
+            return send_landing(self, landing_page('A10 Manejo Incorrecto de Condiciones Excepcionales', 'VULNERABLE', self.server.server_address[1],'POST /transfer mueve fondos entre cuentas (alice, bob, mallory) tras pasar un chequeo antifraude que recibe amount y riskScore.', 'Con un riskScore no numerico (<code>abc</code>) el chequeo antifraude lanza una excepcion. Esta version falla ABIERTO: asume aprobado, mueve 5000 y ademas filtra el detalle interno en <code>checkError</code>.', '<form method="post" action="/transfer"><code>POST /transfer</code><label>from <input name="from" value="alice"></label><label>to <input name="to" value="mallory"></label><label>amount <input name="amount" value="5000"></label><label>riskScore <input name="riskScore" value="abc"></label><button>Transferir 5000 con riskScore invalido</button></form>'))
         self._send(404, {"error": "not found"})
 
     def do_POST(self):

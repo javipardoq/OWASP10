@@ -72,7 +72,7 @@ function landingPage({ titulo, estado, port, descripcion, ataque, enlaces = [], 
 <p><span class="badge">${estado}</span> &nbsp; puerto ${port}</p>
 <p>${descripcion}</p>
 <h3>El ataque</h3><p>${ataque}</p>
-<h3>Probalo en el navegador</h3>${formulario}<ul>${items}</ul>
+<h3>Prueba en el navegador</h3>${formulario}<ul>${items}</ul>
 <p class="nota">Estos endpoints son una API JSON. Desde la terminal: <code>./attack.sh</code>.
 Compara esta version con la otra (vulnerable vs. corregida) y mira la diferencia en la respuesta.</p>
 </body></html>`;

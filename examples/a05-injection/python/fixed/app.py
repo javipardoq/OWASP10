@@ -58,7 +58,7 @@ def landing_page(titulo, estado, port, descripcion, ataque, contenido):
 <p><span class="badge">@ESTADO@</span> &nbsp; puerto @PORT@</p>
 <p>@DESC@</p>
 <h3>El ataque</h3><p>@ATAQUE@</p>
-<h3>Probalo en el navegador</h3>@CONTENIDO@
+<h3>Prueba en el navegador</h3>@CONTENIDO@
 <p class="nota">Estos endpoints son una API JSON. Desde la terminal: <code>./attack.sh</code>.
 Compara esta version con la otra (vulnerable vs. corregida) y mira la diferencia en la respuesta.</p>
 </body></html>""".replace("@TITULO@", titulo).replace("@ESTADO@", estado).replace(

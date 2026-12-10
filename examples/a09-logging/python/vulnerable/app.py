@@ -31,7 +31,7 @@ def landing_page(titulo, estado, port, descripcion, ataque, contenido):
 <p><span class="badge">@ESTADO@</span> &nbsp; puerto @PORT@</p>
 <p>@DESC@</p>
 <h3>El ataque</h3><p>@ATAQUE@</p>
-<h3>Probalo en el navegador</h3>@CONTENIDO@
+<h3>Prueba en el navegador</h3>@CONTENIDO@
 <p class="nota">Estos endpoints son una API JSON. Desde la terminal: <code>./attack.sh</code>.
 Compara esta version con la otra (vulnerable vs. corregida) y mira la diferencia en la respuesta.</p>
 </body></html>""".replace("@TITULO@", titulo).replace("@ESTADO@", estado).replace(
@@ -64,7 +64,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         # Pagina de inicio para ver el ejemplo en el navegador.
         if _urlparse(self.path).path in ("", "/"):
-            return send_landing(self, landing_page('A09 Fallas de Registro y Alertas', 'VULNERABLE', PORT, 'POST /login valida las credenciales de alice. Lo que importa es lo que el servidor REGISTRA en su salida.', 'Envia varios logins fallidos. Esta version no deja ningun registro ni alerta: un ataque de fuerza bruta pasa inadvertido.', '<form method="post" action="/login"><code>POST /login</code><label>username <input name="username" value="alice"></label><label>password <input name="password" value="incorrecto"></label><button>Login fallido (repetilo 3 veces)</button></form>'))
+            return send_landing(self, landing_page('A09 Fallas de Registro y Alertas', 'VULNERABLE', self.server.server_address[1],'POST /login valida las credenciales de alice. Lo que importa es lo que el servidor REGISTRA en su salida.', 'Envia varios logins fallidos. Esta version no deja ningun registro ni alerta: un ataque de fuerza bruta pasa inadvertido.', '<form method="post" action="/login"><code>POST /login</code><label>username <input name="username" value="alice"></label><label>password <input name="password" value="incorrecto"></label><button>Login fallido (repetilo 3 veces)</button></form>'))
         self._send(404, {"error": "not found"})
 
     def do_POST(self):

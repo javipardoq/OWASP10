@@ -142,6 +142,26 @@ port_of() { grep -oE 'PORT:-[0-9]+' "$1/attack.sh" 2>/dev/null | head -1 | grep 
 VPORT=$(port_of "$VULN_DIR"); FPORT=$(port_of "$FIXED_DIR")
 VPORT="${VPORT:-8000}"; FPORT="${FPORT:-8001}"
 
+# ---------- puertos ocupados por otro programa ----------
+# En macOS el servicio del sistema ftp-proxy (launchd) escucha en 127.0.0.1:8021: acepta la
+# conexión y la corta, así que el ejemplo no puede arrancar ahí. Si el puerto por defecto
+# está tomado por algo que no es una demo anterior, se usa uno alternativo (+100, +200...).
+port_busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+pick_port() {  # $1=puerto preferido  $2=puerto a evitar (opcional)
+  local p="$1" avoid="${2:-}" pid i
+  pid=$(lsof -nP -tiTCP:"$p" -sTCP:LISTEN 2>/dev/null || true)   # restos de una demo anterior
+  [ -n "$pid" ] && kill -9 $pid 2>/dev/null && sleep 1
+  for i in 1 2 3 4 5 6 7 8 9; do
+    if [ "$p" != "$avoid" ] && ! port_busy "$p"; then echo "$p"; return; fi
+    p=$((p + 100))
+  done
+  echo "$p"
+}
+DVPORT="$VPORT"; DFPORT="$FPORT"
+VPORT=$(pick_port "$VPORT"); FPORT=$(pick_port "$FPORT" "$VPORT")
+[ "$VPORT" != "$DVPORT" ] && echo "AVISO: el puerto $DVPORT está ocupado por otro programa; VULNERABLE usará el $VPORT."
+[ "$FPORT" != "$DFPORT" ] && echo "AVISO: el puerto $DFPORT está ocupado por otro programa; CORREGIDO usará el $FPORT."
+
 # ---------- levantar ambos servidores ----------
 PIDS=()
 cleanup() {
@@ -165,7 +185,8 @@ echo "Arrancando VULNERABLE (puerto $VPORT) y CORREGIDO (puerto $FPORT)..."
 wait_up() {  # $1=port $2=log  -> 0 si responde, 1 si el proceso murió o timeout
   local port="$1" log="$2" i
   for i in $(seq 1 120); do
-    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then exec 3>&- 3<&-; return 0; fi
+    # Debe contestar HTTP de verdad: que el puerto acepte conexiones no alcanza.
+    if curl -s -o /dev/null -m 2 "http://127.0.0.1:$port/" 2>/dev/null; then return 0; fi
     # ¿el build falló?
     grep -qiE "APPLICATION FAILED|BUILD FAILURE|\[ERROR\]|Traceback|Error:" "$log" 2>/dev/null && return 2
     sleep 1

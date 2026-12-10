@@ -20,7 +20,7 @@ final class Landing {
             + "<p><span class=\"badge\">" + estado + "</span> &nbsp; puerto " + port + "</p>\n"
             + "<p>" + descripcion + "</p>\n"
             + "<h3>El ataque</h3><p>" + ataque + "</p>\n"
-            + "<h3>Probalo en el navegador</h3>" + cuerpo + "\n"
+            + "<h3>Prueba en el navegador</h3>" + cuerpo + "\n"
             + "<p class=\"nota\">Estos endpoints son una API JSON. Desde la terminal: <code>./attack.sh</code>.\n"
             + "Compara esta version con la otra (vulnerable vs. corregida) y mira la diferencia en la respuesta.</p>\n"
             + "</body></html>";
