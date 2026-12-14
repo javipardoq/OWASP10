@@ -1,0 +1,6 @@
+# Finales de linea: los scripts de shell deben ser LF (si no, fallan en WSL / Git Bash)
+# y los de Windows CRLF, sin importar la configuracion de Git de cada persona.
+*.sh    text eol=lf
+mvnw    text eol=lf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf

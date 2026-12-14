@@ -26,12 +26,24 @@ Lenguajes de soporte (config/pipeline): Groovy (Jenkins/Gradle), YAML/JSON (Clou
 
 ## Cómo correr los ejemplos
 
-### 1. El lanzador `demo.sh` (lo más fácil)
+### 1. El lanzador (lo más fácil)
+
+Hay un lanzador para cada sistema; hacen lo mismo y aceptan los mismos argumentos.
+
+| Sistema | Comando | Menú interactivo | Atajo directo |
+|---|---|---|---|
+| macOS / Linux | `demo.sh` | `./demo.sh` | `./demo.sh a05 java` |
+| Windows (PowerShell o CMD) | `demo.cmd` | `.\demo.cmd` | `.\demo.cmd a05 java` |
 
 ```bash
 ./demo.sh                 # menú interactivo: eliges categoría (1-10) y lenguaje
 ./demo.sh a05 java        # atajo directo: categoría + lenguaje
 ./demo.sh a01 node
+```
+
+```powershell
+.\demo.cmd                # Windows: el mismo menú
+.\demo.cmd a05 java       # Windows: el mismo atajo
 ```
 
 Qué hace:
@@ -43,8 +55,25 @@ Qué hace:
   página de inicio que explica el caso y tiene enlaces/formularios para probar el ataque.
 - `Ctrl-C` detiene ambos servidores.
 
-Para los ejemplos **Flutter** no hay servidor: `demo.sh` corre los tests de Dart de ambas
+Para los ejemplos **Flutter** no hay servidor: el lanzador corre los tests de Dart de ambas
 versiones y muestra el resultado.
+
+Si el puerto por defecto de un ejemplo está ocupado por otro programa, el lanzador usa el
+siguiente libre (+100) y lo avisa. Pasa, por ejemplo, con el 8021 en macOS, que lo ocupa un
+servicio del sistema.
+
+#### Windows
+
+`demo.cmd` ejecuta `demo.ps1` con PowerShell, que ya viene con Windows 10 y 11: no hace
+falta WSL ni Git Bash. Levanta los servidores directamente (`mvnw.cmd`, `node`, `python`) y
+lanza los mismos ataques que `attack.sh`, escritos en PowerShell.
+
+- Cubre las diez categorías en Java, Node, Python y Flutter. No cubre la variante
+  `a08-integrity/config`, que es un script de shell.
+- Los scripts `run.sh`, `attack.sh`, `verify.sh` y `test-all.sh` son de Bash: en Windows
+  solo corren dentro de **WSL2**, donde el repositorio funciona igual que en Linux.
+- Para instalar los requisitos: `winget install EclipseAdoptium.Temurin.17.JDK`,
+  `winget install OpenJS.NodeJS.LTS`, `winget install Python.Python.3.12`.
 
 ### 2. Verificar que todo funciona
 
@@ -54,7 +83,7 @@ versiones y muestra el resultado.
 ```
 Cada ejemplo se levanta, se ataca y se comprueba el resultado esperado automáticamente.
 
-### 3. Correr un ejemplo a mano
+### 3. Correr un ejemplo a mano (macOS / Linux / WSL)
 
 Cada carpeta `vulnerable/` y `fixed/` es **autocontenida**: no necesita bases de datos
 externas, nube ni infraestructura compartida. Se levanta con un comando.
@@ -76,7 +105,8 @@ vulnerable, qué cambia el fix y cómo correrlo.
 
 ```
 examples/<categoria>/<lenguaje>/{vulnerable,fixed}/   ejemplos ejecutables
-demo.sh                     Lanzador interactivo de los ejemplos
+demo.sh                     Lanzador interactivo (macOS / Linux)
+demo.cmd, demo.ps1          Lanzador interactivo (Windows)
 test-all.sh                 Verificador de todos los ejemplos
 CONVENTIONS.md              Contrato que cumple cada ejemplo
 ```
@@ -85,10 +115,11 @@ Cada categoría tiene su propio `README.md` dentro de `examples/<categoria>/`.
 
 ## Requisitos (solo el lenguaje que quieras correr)
 
-- **Java:** JDK 17+ (los ejemplos usan el Maven Wrapper `mvnw`, no hace falta instalar Maven).
+- **Java:** JDK 17+ (los ejemplos usan el Maven Wrapper `mvnw` / `mvnw.cmd`, no hace falta instalar Maven).
 - **Node:** Node.js 18+.
 - **Python:** Python 3.11+ (casi todo con la stdlib).
 - **Flutter / Dart:** Flutter 3.x o Dart 3.x.
+- **Sistema:** macOS o Linux con Bash y `curl`, o Windows 10/11 con PowerShell 5.1+.
 
 ## Mapeo OWASP 2021 → 2025
 
