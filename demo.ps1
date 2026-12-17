@@ -553,11 +553,35 @@ try {
     Write-Host "   CORREGIDO  -> http://127.0.0.1:$fPort      (examples\$cat\$lang\fixed)"
     Write-Host '============================================================'
     Write-Host ''
+    # A09 trata de lo que el servidor REGISTRA, no de lo que responde: tras cada ataque se
+    # muestra lo que ese servidor escribio en su log (stdout) mientras lo atacaban.
+    function Get-LogLineCount([string]$Log) {
+        if (Test-Path $Log) { return @(Get-Content -Path $Log).Count }
+        return 0
+    }
+    function Show-ServerLog([string]$Log, [int]$Before) {
+        if ($cat -ne 'a09-logging') { return }
+        Start-Sleep -Seconds 1  # dar tiempo a que el servidor vuelque su salida
+        $new = @()
+        if (Test-Path $Log) { $new = @(Get-Content -Path $Log | Select-Object -Skip $Before) }
+        Write-Host ''
+        Write-Host "    --- Lo que registro el servidor durante el ataque ($Log) ---"
+        if ($new.Count -eq 0) {
+            Write-Host '    (nada: ni un evento. El ataque no dejo rastro y nadie fue alertado)'
+        } else {
+            foreach ($line in $new) { Write-Host "    $line" }
+        }
+    }
+
     Write-Host '>>> ATAQUE contra la version VULNERABLE:'
+    $n0 = Get-LogLineCount $vLog
     Invoke-Attack -Cat $cat -Port $vPort -Fixed $false
+    Show-ServerLog $vLog $n0
     Write-Host ''
     Write-Host '>>> MISMO ATAQUE contra la version CORREGIDA:'
+    $n0 = Get-LogLineCount $fLog
     Invoke-Attack -Cat $cat -Port $fPort -Fixed $true
+    Show-ServerLog $fLog $n0
     Write-Host ''
     Write-Host '------------------------------------------------------------'
     Write-Host 'Abre las dos URL en el navegador para ver la pagina de cada version.'
@@ -566,6 +590,28 @@ try {
     Write-Host '------------------------------------------------------------'
     Write-Host ''
     Write-Host '>> Servidores corriendo. Presiona Ctrl-C para detenerlos. <<'
+    if ($cat -eq 'a09-logging') {
+        # A09: se muestra EN VIVO lo que registra cada servidor, para probar desde el navegador.
+        Write-Host ''
+        Write-Host 'Log de los servidores en vivo. Haz intentos de login desde el navegador:'
+        Write-Host '   en VULNERABLE no aparecera nada; en CORREGIDO, un evento por intento y la ALERTA.'
+        Write-Host ''
+        $seenV = Get-LogLineCount $vLog
+        $seenF = Get-LogLineCount $fLog
+        while ($true) {
+            Start-Sleep -Seconds 1
+            if (Test-Path $vLog) {
+                $lines = @(Get-Content -Path $vLog)
+                for ($i = $seenV; $i -lt $lines.Count; $i++) { Write-Host "[servidor VULNERABLE :$vPort] $($lines[$i])" }
+                $seenV = $lines.Count
+            }
+            if (Test-Path $fLog) {
+                $lines = @(Get-Content -Path $fLog)
+                for ($i = $seenF; $i -lt $lines.Count; $i++) { Write-Host "[servidor CORREGIDO :$fPort] $($lines[$i])" }
+                $seenF = $lines.Count
+            }
+        }
+    }
     while ($true) { Start-Sleep -Seconds 1 }
 } finally {
     Write-Host ''

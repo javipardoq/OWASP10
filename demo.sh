@@ -213,11 +213,31 @@ echo "   VULNERABLE -> http://127.0.0.1:$VPORT      (examples/$VULN_DIR)"
 echo "   CORREGIDO  -> http://127.0.0.1:$FPORT      (examples/$FIXED_DIR)"
 echo "============================================================"
 echo
+# A09 trata de lo que el servidor REGISTRA, no de lo que responde: tras cada ataque se
+# muestra lo que ese servidor escribió en su log (stdout) mientras lo atacaban.
+log_lines() { wc -l < "$1" 2>/dev/null | tr -d ' '; }
+show_server_log() {  # $1=log  $2=líneas que ya tenía antes del ataque
+  [ "$CAT" = "a09-logging" ] || return 0
+  sleep 1  # dar tiempo a que el servidor vuelque su salida
+  local new; new=$(tail -n +"$(( $2 + 1 ))" "$1" 2>/dev/null)
+  echo
+  echo "    --- Lo que registró el servidor durante el ataque ($1) ---"
+  if [ -z "$new" ]; then
+    echo "    (nada: ni un evento. El ataque no dejó rastro y nadie fue alertado)"
+  else
+    echo "$new" | sed 's/^/    /'
+  fi
+}
+
 echo ">>> ATAQUE contra la versión VULNERABLE:"
+N0=$(log_lines /tmp/owasp-demo-vuln.log)
 ( cd "$VULN_DIR" && PORT="$VPORT" ./attack.sh )
+show_server_log /tmp/owasp-demo-vuln.log "${N0:-0}"
 echo
 echo ">>> MISMO ATAQUE contra la versión CORREGIDA:"
+N0=$(log_lines /tmp/owasp-demo-fixed.log)
 ( cd "$FIXED_DIR" && PORT="$FPORT" ./attack.sh )
+show_server_log /tmp/owasp-demo-fixed.log "${N0:-0}"
 echo
 echo "------------------------------------------------------------"
 echo "Para repetir el ataque a mano, en otra terminal:"
@@ -227,4 +247,16 @@ echo "Detalle del caso: examples/$CAT/README.md"
 echo "------------------------------------------------------------"
 echo
 echo ">> Servidores corriendo. Presiona Ctrl-C para detenerlos. <<"
+if [ "$CAT" = "a09-logging" ]; then
+  # A09: se muestra EN VIVO lo que registra cada servidor, para probar desde el navegador.
+  echo
+  echo "Log de los servidores en vivo. Haz intentos de login desde el navegador:"
+  echo "   en VULNERABLE no aparecerá nada; en CORREGIDO, un evento por intento y la ALERTA."
+  echo
+  follow_log() {  # $1=etiqueta  $2=log
+    tail -n 0 -f "$2" 2>/dev/null | while IFS= read -r line; do printf '[%s] %s\n' "$1" "$line"; done
+  }
+  follow_log "servidor VULNERABLE :$VPORT" /tmp/owasp-demo-vuln.log &
+  follow_log "servidor CORREGIDO :$FPORT" /tmp/owasp-demo-fixed.log &
+fi
 wait
